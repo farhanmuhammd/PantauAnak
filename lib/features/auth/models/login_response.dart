@@ -6,10 +6,10 @@ class LoginResponse {
 
   LoginResponse({required this.token, required this.user});
 
-  factory LoginResponse.fromJson(Map<String, dynamic> json) {
+factory LoginResponse.fromJson(Map<String, dynamic> json) {
     return LoginResponse(
-      token: json["token"],
-      user: UserModel.fromJson(json["user"]),
+      token: json['data']['accessToken'],
+      user: UserModel.fromJson(json['data']['user']),
     );
   }
 }
