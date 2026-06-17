@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+
+class DashboardHeader extends StatelessWidget {
+  final String name;
+
+  const DashboardHeader({super.key, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+
+      decoration: const BoxDecoration(
+        color: Color(0xFF1683F6),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
+      ),
+
+      child: Row(
+        children: [
+          const CircleAvatar(radius: 28, child: Icon(Icons.person)),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Welcome Back",
+                  style: TextStyle(color: Colors.white70),
+                ),
+
+                Text(
+                  name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
+}
