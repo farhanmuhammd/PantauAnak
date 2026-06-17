@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pantau_anak/features/teacher/providers/teacher_profile_provider.dart';
+
+import '../widgets/dashboard_header.dart';
+import '../widgets/summary_card.dart';
+import '../widgets/appointment_card.dart';
+import '../widgets/quick_action_card.dart';
+import '../../../shared/widgets/app_bottom_navigation.dart';
+
+class TeacherDashboardPage extends ConsumerWidget {
+  const TeacherDashboardPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(teacherProfileProvider);
+    final summaries = [
+      {"title": "Students", "value": "120", "color": Color(0xff1683F6)},
+      {"title": "Classes", "value": "8", "color": Color(0xff53D39A)},
+      {"title": "Pending", "value": "5", "color": Color(0xffFFA62B)},
+    ];
+
+    final appointments = [
+      {"family": "Alexa Family", "time": "08:00 AM", "status": "On Going"},
+      {"family": "Nawaf Family", "time": "10:00 AM", "status": "Completed"},
+      {"family": "Nawaf Family", "time": "10:00 AM", "status": "Completed"},
+      {"family": "Nawaf Family", "time": "10:00 AM", "status": "Completed"},
+    ];
+
+    final quickActions = [
+      {"title": "Students", "icon": Icons.people},
+      {"title": "Classes", "icon": Icons.school},
+      {"title": "Journals", "icon": Icons.book},
+      {"title": "Attendance", "icon": Icons.fact_check},
+    ];
+
+
+    final visibleAppointments = appointments.take(3).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xffF4F7FB),
+
+      body: Column(
+        children: [
+          DashboardHeader(name: profile?.fullName ?? ''),
+
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+
+              children: [
+                const Text(
+                  "Today's Summary",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 16),
+
+                Row(
+                  children: summaries.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final item = entry.value;
+
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: index != summaries.length - 1 ? 8 : 0,
+                        ),
+
+                        child: SummaryCard(
+                          title: item["title"] as String,
+                          value: item["value"] as String,
+                          color: item["color"] as Color,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 30),
+
+                const Text(
+                  "Quick Actions",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 16),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                  children: [
+                    ...quickActions.map(
+                      (item) => QuickActionCard(
+                        title: item['title'] as String,
+                        icon: item['icon'] as IconData,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Today's Appointment",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+
+                          SizedBox(height: 2),
+
+                          Text(
+                            "Your Appointment for today",
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xff9E9E9E),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    InkWell(
+                      onTap: () {},
+                      child: Row(
+                        children: const [
+                          Text(
+                            "View in Appointment",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xff1683F6),
+                            ),
+                          ),
+
+                          SizedBox(width: 2),
+
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            size: 10,
+                            color: Color(0xff1683F6),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                ...visibleAppointments.map(
+                  (item) => AppointmentCard(
+                    familyName: item["family"]!,
+                    time: item["time"]!,
+                    status: item["status"]!,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+
+      bottomNavigationBar: AppBottomNavigation(
+        currentIndex: 0,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              break;
+
+            case 1:
+              // nanti schedule
+              break;
+
+            case 2:
+              // nanti notification
+              break;
+
+            case 3:
+              // nanti profile
+              break;
+          }
+        },
+      ),
+    );
+  }
+}
