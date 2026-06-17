@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pantau_anak/features/teacher/providers/teacher_profile_provider.dart';
+import 'package:pantau_anak/features/teacher/providers/appointment_provider.dart';
 
 import '../widgets/dashboard_header.dart';
 import '../widgets/summary_card.dart';
@@ -8,23 +9,40 @@ import '../widgets/appointment_card.dart';
 import '../widgets/quick_action_card.dart';
 import '../../../shared/widgets/app_bottom_navigation.dart';
 
-class TeacherDashboardPage extends ConsumerWidget {
+class TeacherDashboardPage extends ConsumerStatefulWidget {
   const TeacherDashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(teacherProfileProvider);
-    final summaries = [
-      {"title": "Students", "value": "120", "color": Color(0xff1683F6)},
-      {"title": "Classes", "value": "8", "color": Color(0xff53D39A)},
-      {"title": "Pending", "value": "5", "color": Color(0xffFFA62B)},
-    ];
+  ConsumerState<TeacherDashboardPage> createState() =>
+      _TeacherDashboardPageState();
+}
 
-    final appointments = [
-      {"family": "Alexa Family", "time": "08:00 AM", "status": "On Going"},
-      {"family": "Nawaf Family", "time": "10:00 AM", "status": "Completed"},
-      {"family": "Nawaf Family", "time": "10:00 AM", "status": "Completed"},
-      {"family": "Nawaf Family", "time": "10:00 AM", "status": "Completed"},
+class _TeacherDashboardPageState extends ConsumerState<TeacherDashboardPage> {
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() async {
+      final teacher = ref.read(teacherProfileProvider);
+
+      if (teacher != null) {
+        await ref
+            .read(appointmentProvider.notifier)
+            .loadAppointments(teacher.classId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = ref.watch(teacherProfileProvider);
+
+    final appointments = ref.watch(appointmentProvider);
+
+    final summaries = [
+      {"title": "Students", "value": "120", "color": const Color(0xff1683F6)},
+      {"title": "Classes", "value": "8", "color": const Color(0xff53D39A)},
+      {"title": "Pending", "value": "5", "color": const Color(0xffFFA62B)},
     ];
 
     final quickActions = [
@@ -33,9 +51,6 @@ class TeacherDashboardPage extends ConsumerWidget {
       {"title": "Journals", "icon": Icons.book},
       {"title": "Attendance", "icon": Icons.fact_check},
     ];
-
-
-    final visibleAppointments = appointments.take(3).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xffF4F7FB),
@@ -59,6 +74,7 @@ class TeacherDashboardPage extends ConsumerWidget {
                 Row(
                   children: summaries.asMap().entries.map((entry) {
                     final index = entry.key;
+
                     final item = entry.value;
 
                     return Expanded(
@@ -69,7 +85,9 @@ class TeacherDashboardPage extends ConsumerWidget {
 
                         child: SummaryCard(
                           title: item["title"] as String,
+
                           value: item["value"] as String,
+
                           color: item["color"] as Color,
                         ),
                       ),
@@ -93,6 +111,7 @@ class TeacherDashboardPage extends ConsumerWidget {
                     ...quickActions.map(
                       (item) => QuickActionCard(
                         title: item['title'] as String,
+
                         icon: item['icon'] as IconData,
                       ),
                     ),
@@ -108,11 +127,12 @@ class TeacherDashboardPage extends ConsumerWidget {
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+
                         children: [
                           Text(
                             "Today's Appointment",
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -132,8 +152,9 @@ class TeacherDashboardPage extends ConsumerWidget {
 
                     InkWell(
                       onTap: () {},
-                      child: Row(
-                        children: const [
+
+                      child: const Row(
+                        children: [
                           Text(
                             "View in Appointment",
                             style: TextStyle(
@@ -157,11 +178,22 @@ class TeacherDashboardPage extends ConsumerWidget {
 
                 const SizedBox(height: 16),
 
-                ...visibleAppointments.map(
+                if (appointments.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Text("No appointment today"),
+                    ),
+                  ),
+
+                ...appointments.map(
                   (item) => AppointmentCard(
-                    familyName: item["family"]!,
-                    time: item["time"]!,
-                    status: item["status"]!,
+                    trackingId: item.id,
+                    familyName: item.parentName,
+
+                    time: item.latestTime,
+
+                    status: item.formattedStatus,
                   ),
                 ),
               ],
@@ -172,21 +204,19 @@ class TeacherDashboardPage extends ConsumerWidget {
 
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 0,
+
         onTap: (index) {
           switch (index) {
             case 0:
               break;
 
             case 1:
-              // nanti schedule
               break;
 
             case 2:
-              // nanti notification
               break;
 
             case 3:
-              // nanti profile
               break;
           }
         },

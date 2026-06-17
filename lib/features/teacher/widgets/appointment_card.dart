@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class AppointmentCard extends StatelessWidget {
+  final String trackingId;
   final String familyName;
   final String time;
   final String status;
 
   const AppointmentCard({
     super.key,
+    required this.trackingId,
     required this.familyName,
     required this.time,
     required this.status,
@@ -85,7 +88,9 @@ class AppointmentCard extends StatelessWidget {
                 height: 32,
 
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    context.push('/tracking-detail/$trackingId');
+                  },
 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xff1683F6),
