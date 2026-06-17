@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_input.dart';
 import '../../../shared/widgets/custom_password_input.dart';
 import '../providers/auth_provider.dart';
+import '../../teacher/providers/teacher_profile_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -148,6 +150,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         username: usernameController.text,
                         password: passwordController.text,
                       );
+
+                  final auth = ref.read(authProvider);
+
+                  if (auth.user?.role == 'teacher') {
+                    await ref
+                        .read(teacherProfileProvider.notifier)
+                        .loadProfile();
+
+                    if (context.mounted) {
+                      context.go('/teacher-dashboard');
+                    }
+                  }
                 },
               ),
 
