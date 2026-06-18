@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pantau_anak/features/parent/providers/parent_profile_provider.dart';
 
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_input.dart';
@@ -160,6 +161,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
                     if (context.mounted) {
                       context.go('/teacher-dashboard');
+                    }
+                  }
+
+                  if (auth.user?.role == 'user') {
+                    await ref
+                        .read(parentProfileProvider.notifier)
+                        .loadProfile();
+                    if (context.mounted) {
+                      context.go('/parent-dashboard');
                     }
                   }
                 },

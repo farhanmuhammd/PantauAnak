@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pantau_anak/features/teacher/providers/teacher_profile_provider.dart';
 import 'package:pantau_anak/features/teacher/providers/appointment_provider.dart';
 
@@ -217,6 +218,11 @@ class _TeacherDashboardPageState extends ConsumerState<TeacherDashboardPage> {
               break;
 
             case 3:
+              context.push('/tracking-history');
+              break;
+
+            case 4:
+              context.push('/profile');
               break;
           }
         },

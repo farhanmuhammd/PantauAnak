@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../teacher/providers/teacher_profile_provider.dart';
+
+import '../widgets/profile_menu_item.dart';
+
+import '../../../shared/widgets/app_bottom_navigation.dart';
+
+class ProfilePage extends ConsumerWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(teacherProfileProvider);
+
+    return Scaffold(
+      backgroundColor: const Color(0xffF4F7FB),
+
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            height: 210,
+
+            decoration: const BoxDecoration(color: Color(0xff1683F6)),
+
+            child: SafeArea(
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: 20,
+                    top: 10,
+
+                    child: IconButton(
+                      onPressed: () {},
+
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
+                  Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+
+                      children: [
+                        const CircleAvatar(
+                          radius: 34,
+
+                          backgroundImage: AssetImage(
+                            'assets/images/default-avatar.jpg',
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        Text(
+                          profile?.fullName ?? '',
+                          style: const TextStyle(
+                            color: Colors.white,
+
+                            fontSize: 22,
+
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        Text(
+                          profile?.email ?? '',
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+
+              children: [
+                const Text(
+                  "Settings",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 16),
+
+                ProfileMenuItem(
+                  icon: Icons.person_outline,
+                  title: "Personal Info",
+                  onTap: () {},
+                ),
+
+                ProfileMenuItem(
+                  icon: Icons.qr_code,
+                  title: "Barcode",
+                  onTap: () {},
+                ),
+
+                ProfileMenuItem(
+                  icon: Icons.lock_outline,
+                  title: "Change Password",
+                  onTap: () {},
+                ),
+
+                const SizedBox(height: 24),
+
+                const Text(
+                  "Others",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 16),
+
+                ProfileMenuItem(
+                  icon: Icons.help_outline,
+                  title: "Help Center",
+                  onTap: () {},
+                ),
+
+                ProfileMenuItem(
+                  icon: Icons.privacy_tip_outlined,
+                  title: "Privacy & Policy",
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+
+      bottomNavigationBar: AppBottomNavigation(
+        currentIndex: 2,
+
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              context.go('/teacher-dashboard');
+              break;
+
+            case 1:
+              break;
+
+            case 2:
+              break;
+
+            case 3:
+              context.push('/tracking-history');
+              break;
+
+            case 4:
+              context.push('/profile');
+              break;
+          }
+        },
+      ),
+    );
+  }
+}

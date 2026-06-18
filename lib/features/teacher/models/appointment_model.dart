@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 class AppointmentModel {
   final String id;
   final String childName;
@@ -25,7 +27,18 @@ class AppointmentModel {
 
     return "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}";
   }
-  
+
+  String get formattedLatestStatus {
+    return latestStatus.status
+        .replaceAll('_', ' ')
+        .split(' ')
+        .map((e) => e[0].toUpperCase() + e.substring(1))
+        .join(' ');
+  }
+
+  String get formattedLatestTime {
+    return DateFormat('dd/MM/yyyy, HH:mm').format(latestStatus.timestamp);
+  }
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {
     return AppointmentModel(
