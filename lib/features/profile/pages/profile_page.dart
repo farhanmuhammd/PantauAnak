@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pantau_anak/features/auth/providers/auth_provider.dart';
+import 'package:pantau_anak/features/parent/providers/parent_profile_provider.dart';
 
 import '../../teacher/providers/teacher_profile_provider.dart';
 
@@ -13,7 +15,21 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(teacherProfileProvider);
+    final teacherProfile = ref.watch(teacherProfileProvider);
+
+    final parentProfile = ref.watch(parentProfileProvider);
+
+    final auth = ref.watch(authProvider);
+
+    final role = auth.user?.role;
+
+    final fullName = role == 'teacher'
+        ? teacherProfile?.fullName ?? ''
+        : parentProfile?.primaryParent?.fullName ?? '';
+
+    final email = role == 'teacher'
+        ? teacherProfile?.email ?? ''
+        : parentProfile?.email ?? '';
 
     return Scaffold(
       backgroundColor: const Color(0xffF4F7FB),
@@ -59,7 +75,7 @@ class ProfilePage extends ConsumerWidget {
                         const SizedBox(height: 12),
 
                         Text(
-                          profile?.fullName ?? '',
+                          fullName,
                           style: const TextStyle(
                             color: Colors.white,
 
@@ -72,7 +88,7 @@ class ProfilePage extends ConsumerWidget {
                         const SizedBox(height: 4),
 
                         Text(
-                          profile?.email ?? '',
+                          email,
                           style: const TextStyle(color: Colors.white70),
                         ),
                       ],
@@ -98,13 +114,17 @@ class ProfilePage extends ConsumerWidget {
                 ProfileMenuItem(
                   icon: Icons.person_outline,
                   title: "Personal Info",
-                  onTap: () {},
+                  onTap: () {
+                    context.push('/personal-info');
+                  },
                 ),
 
                 ProfileMenuItem(
                   icon: Icons.qr_code,
                   title: "Barcode",
-                  onTap: () {},
+                  onTap: () {
+                    context.push('/barcode');
+                  },
                 ),
 
                 ProfileMenuItem(
@@ -145,7 +165,11 @@ class ProfilePage extends ConsumerWidget {
         onTap: (index) {
           switch (index) {
             case 0:
-              context.go('/teacher-dashboard');
+              if (role == 'teacher') {
+                context.go('/teacher-dashboard');
+              } else {
+                context.go('/parent-dashboard');
+              }
               break;
 
             case 1:

@@ -17,7 +17,6 @@ class ParentProfileProvider extends Notifier<ParentProfileModel?> {
   }
 
   Future<void> loadProfile() async {
-    print("LOAD PARENT PROFILE DIPANGGIL");
     final profile = await _service.getProfile();
 
     state = profile;

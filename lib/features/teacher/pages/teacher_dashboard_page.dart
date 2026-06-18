@@ -215,6 +215,7 @@ class _TeacherDashboardPageState extends ConsumerState<TeacherDashboardPage> {
               break;
 
             case 2:
+              context.push('/qr-scanner');
               break;
 
             case 3:

@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../providers/teacher_profile_provider.dart';
 import '../providers/tracking_history_provider.dart';
 import '../widgets/tracking_history_card.dart';
-
+import '../../parent/providers/parent_profile_provider.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../../shared/widgets/app_bottom_navigation.dart';
 
 class TrackingHistoryPage extends ConsumerStatefulWidget {
@@ -22,23 +23,55 @@ class _TrackingHistoryPageState extends ConsumerState<TrackingHistoryPage> {
     super.initState();
 
     Future.microtask(() async {
-      final teacher = ref.read(teacherProfileProvider);
+      final auth = ref.read(authProvider);
 
-      if (teacher != null) {
-        await ref
-            .read(trackingHistoryProvider.notifier)
-            .loadHistory(teacher.classId);
+      final role = auth.user?.role;
+
+      if (role == 'teacher') {
+        final teacher = ref.read(teacherProfileProvider);
+
+        if (teacher != null) {
+          await ref
+              .read(trackingHistoryProvider.notifier)
+              .loadHistory(classId: teacher.classId);
+        }
+      }
+
+      if (role == 'user') {
+        final parent = ref.read(parentProfileProvider);
+
+        if (parent != null) {
+          await ref
+              .read(trackingHistoryProvider.notifier)
+              .loadHistory(parentProfileId: parent.id);
+        }
       }
     });
   }
 
   Future<void> _refresh() async {
-    final teacher = ref.read(teacherProfileProvider);
+    final auth = ref.read(authProvider);
 
-    if (teacher != null) {
-      await ref
-          .read(trackingHistoryProvider.notifier)
-          .loadHistory(teacher.classId);
+    final role = auth.user?.role;
+
+    if (role == 'teacher') {
+      final teacher = ref.read(teacherProfileProvider);
+
+      if (teacher != null) {
+        await ref
+            .read(trackingHistoryProvider.notifier)
+            .loadHistory(classId: teacher.classId);
+      }
+    }
+
+    if (role == 'user') {
+      final parent = ref.read(parentProfileProvider);
+
+      if (parent != null) {
+        await ref
+            .read(trackingHistoryProvider.notifier)
+            .loadHistory(parentProfileId: parent.id);
+      }
     }
   }
 
@@ -101,9 +134,19 @@ class _TrackingHistoryPageState extends ConsumerState<TrackingHistoryPage> {
         currentIndex: 2,
 
         onTap: (index) {
+          final auth = ref.watch(authProvider);
+
+          final role = auth.user?.role;
           switch (index) {
             case 0:
-              context.go('/teacher-dashboard');
+              if (role == 'teacher') {
+                context.go('/teacher-dashboard');
+              }
+
+              if (role == 'user') {
+                context.go('/parent-dashboard');
+              }
+
               break;
 
             case 1:

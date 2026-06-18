@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:pantau_anak/features/parent/pages/parent_dashboard_page.dart';
+import 'package:pantau_anak/features/profile/pages/barcode_page.dart';
+import 'package:pantau_anak/features/profile/pages/personal_info_page.dart';
 import 'package:pantau_anak/features/profile/pages/profile_page.dart';
+import 'package:pantau_anak/features/teacher/pages/qr_scanner.dart';
 import 'package:pantau_anak/features/teacher/pages/tracking_history_page.dart';
 
 import '../features/auth/pages/login_page.dart';
@@ -35,6 +38,12 @@ class AppRouter {
         path: '/parent-dashboard',
         builder: (_, __) => const ParentDashboardPage(),
       ),
+      GoRoute(
+        path: '/personal-info',
+        builder: (_, __) => const PersonalInfoPage(),
+      ),
+      GoRoute(path: '/barcode', builder: (_, __) => const BarcodePage()),
+      GoRoute(path: '/qr-scanner', builder: (_, __) => const QrScannerPage()),
     ],
   );
 }

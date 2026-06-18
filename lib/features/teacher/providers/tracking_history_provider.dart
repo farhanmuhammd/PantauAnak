@@ -15,8 +15,11 @@ class TrackingHistoryProvider extends Notifier<List<AppointmentModel>> {
     return [];
   }
 
-  Future<void> loadHistory(String classId) async {
-    final data = await _service.getHistory(classId);
+  Future<void> loadHistory({String? classId, String? parentProfileId}) async {
+    final data = await _service.getHistory(
+      classId: classId,
+      parentProfileId: parentProfileId,
+    );
 
     state = data;
   }
