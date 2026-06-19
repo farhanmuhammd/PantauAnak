@@ -68,7 +68,7 @@ class TrackingTimelineItem extends StatelessWidget {
 
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 20),
 
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +91,6 @@ class TrackingTimelineItem extends StatelessWidget {
                       color: active || completed
                           ? Colors.grey.shade600
                           : Colors.grey.shade400,
-
                       fontSize: 13,
                     ),
                   ),

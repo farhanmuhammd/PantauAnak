@@ -147,15 +147,16 @@ class _TrackingHistoryPageState extends ConsumerState<TrackingHistoryPage> {
                 context.go('/parent-dashboard');
               }
 
-              break;
-
             case 1:
+              context.push('/journal');
               break;
 
             case 2:
+              context.push('/qr-scanner');
               break;
 
             case 3:
+              context.push('/tracking-history');
               break;
 
             case 4:

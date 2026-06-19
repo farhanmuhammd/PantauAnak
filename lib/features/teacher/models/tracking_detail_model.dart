@@ -35,6 +35,7 @@ class TrackingDetailModel {
   final String parentName;
   final String className;
   final String status;
+  final String parentProfileId;
 
   final List<TrackingStatusHistory> statusHistory;
 
@@ -45,6 +46,7 @@ class TrackingDetailModel {
     required this.className,
     required this.status,
     required this.statusHistory,
+    required this.parentProfileId,
   });
 
   TrackingStatusHistory get latestStatus {
@@ -68,6 +70,8 @@ class TrackingDetailModel {
 
     return TrackingDetailModel(
       id: tracking['_id'],
+
+      parentProfileId: tracking['parentProfileId']['_id'],
 
       childName: tracking['parentProfileId']['children'][0]['fullName'],
 

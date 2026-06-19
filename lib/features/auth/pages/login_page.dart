@@ -100,43 +100,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
               ),
 
-              const SizedBox(height: 20),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Checkbox(
-                    value: isAgree,
-                    onChanged: (value) {
-                      setState(() {
-                        isAgree = value ?? false;
-                      });
-                    },
-                  ),
-
-                  Expanded(
-                    child: RichText(
-                      text: const TextSpan(
-                        style: TextStyle(color: Colors.grey, fontSize: 13),
-                        children: [
-                          TextSpan(text: "I've read and agreed to "),
-                          TextSpan(
-                            text: "User Agreement",
-                            style: TextStyle(color: Color(0xff1E88E5)),
-                          ),
-                          TextSpan(text: " and "),
-                          TextSpan(
-                            text: "Privacy Policy",
-                            style: TextStyle(color: Color(0xff1E88E5)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
+              const SizedBox(height: 10),
 
               CustomButton(
                 text: "Sign in",
@@ -175,25 +139,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 },
               ),
 
-              const SizedBox(height: 40),
-
-              Center(
-                child: RichText(
-                  text: const TextSpan(
-                    style: TextStyle(color: Colors.grey),
-                    children: [
-                      TextSpan(text: "Don't have an account? "),
-                      TextSpan(
-                        text: "Create Account",
-                        style: TextStyle(
-                          color: Color(0xff1E88E5),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),

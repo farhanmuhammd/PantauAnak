@@ -12,8 +12,15 @@ class AuthService {
         data: request.toJson(),
       );
 
-
       return LoginResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await DioClient.dio.post('/auth/logout');
     } on DioException catch (e) {
       rethrow;
     }

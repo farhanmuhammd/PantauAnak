@@ -1,17 +1,21 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:pantau_anak/features/teacher/providers/verify_parent_provider.dart';
 
-class QrScannerPage extends StatefulWidget {
+class QrScannerPage extends ConsumerStatefulWidget {
   const QrScannerPage({super.key});
 
   @override
-  State<QrScannerPage> createState() => _QrScannerPageState();
+  ConsumerState<QrScannerPage> createState() => _QrScannerPageState();
 }
 
-class _QrScannerPageState extends State<QrScannerPage> {
+class _QrScannerPageState extends ConsumerState<QrScannerPage> {
   bool scanned = false;
+  bool loading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -21,8 +25,8 @@ class _QrScannerPageState extends State<QrScannerPage> {
       body: Stack(
         children: [
           MobileScanner(
-            onDetect: (capture) {
-              if (scanned) return;
+            onDetect: (capture) async {
+              if (scanned || loading) return;
 
               final barcode = capture.barcodes.first;
 
@@ -37,18 +41,25 @@ class _QrScannerPageState extends State<QrScannerPage> {
 
                 final parentProfileId = data['parentProfileId'];
 
-                Navigator.pop(context, parentProfileId);
+                await ref
+                    .read(verifyParentProvider.notifier)
+                    .verify(parentProfileId);
+
+                context.push('/verify-parent/$parentProfileId');
               } catch (e) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('QR tidak valid')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(e.toString()),
+                    duration: const Duration(seconds: 5),
+                  ),
+                );
 
                 scanned = false;
               }
             },
           ),
 
-          Container(color: Colors.black45),
+          Container(color: const Color.fromARGB(51, 0, 0, 0)),
 
           SafeArea(
             child: Padding(

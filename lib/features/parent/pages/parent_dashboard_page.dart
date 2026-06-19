@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pantau_anak/features/auth/providers/auth_provider.dart';
 
 import '../providers/parent_profile_provider.dart';
 import '../providers/parent_appointment_provider.dart';
@@ -186,15 +187,23 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
         currentIndex: 0,
 
         onTap: (index) {
+          final auth = ref.watch(authProvider);
+
+          final role = auth.user?.role;
           switch (index) {
             case 0:
-              break;
+              if (role == 'teacher') {
+                context.go('/teacher-dashboard');
+              }
+
+              if (role == 'user') {
+                context.go('/parent-dashboard');
+              }
 
             case 1:
+              context.push('/journal');
               break;
 
-            case 2:
-              break;
 
             case 3:
               context.push('/tracking-history');

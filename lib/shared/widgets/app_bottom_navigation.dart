@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AppBottomNavigation extends StatelessWidget {
+import '../../features/auth/providers/auth_provider.dart';
+
+class AppBottomNavigation extends ConsumerWidget {
   final int currentIndex;
   final Function(int) onTap;
 
@@ -11,70 +14,77 @@ class AppBottomNavigation extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 85,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(blurRadius: 10, color: Colors.black12)],
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(authProvider).user?.role;
 
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+    return SafeArea(
+      top: false,
+      child: Container(
+        height: 85,
 
-        children: [
-          _NavItem(
-            icon: Icons.home_outlined,
-            activeIcon: Icons.home,
-            label: "Home",
-            selected: currentIndex == 0,
-            onTap: () => onTap(0),
-          ),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(blurRadius: 10, color: Colors.black12)],
+        ),
 
-          _NavItem(
-            icon: Icons.search,
-            activeIcon: Icons.search,
-            label: "Journals",
-            selected: currentIndex == 1,
-            onTap: () => onTap(1),
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
 
-          GestureDetector(
-            onTap: () => onTap(2),
-
-            child: Container(
-              width: 60,
-              height: 60,
-
-              decoration: const BoxDecoration(
-                color: Color(0xff5AA4FF),
-                shape: BoxShape.circle,
-              ),
-
-              child: const Icon(
-                Icons.qr_code_scanner,
-                color: Colors.white,
-                size: 30,
-              ),
+          children: [
+            _NavItem(
+              icon: Icons.home_outlined,
+              activeIcon: Icons.home,
+              label: "Home",
+              selected: currentIndex == 0,
+              onTap: () => onTap(0),
             ),
-          ),
 
-          _NavItem(
-            icon: Icons.history,
-            activeIcon: Icons.history,
-            label: "History",
-            selected: currentIndex == 3,
-            onTap: () => onTap(3),
-          ),
+            _NavItem(
+              icon: Icons.menu_book_outlined,
+              activeIcon: Icons.menu_book,
+              label: "Journals",
+              selected: currentIndex == 1,
+              onTap: () => onTap(1),
+            ),
 
-          _NavItem(
-            icon: Icons.person_outline,
-            activeIcon: Icons.person,
-            label: "Profile",
-            selected: currentIndex == 4,
-            onTap: () => onTap(4),
-          ),
-        ],
+            if (role == 'teacher')
+              GestureDetector(
+                onTap: () => onTap(2),
+
+                child: Container(
+                  width: 60,
+                  height: 60,
+
+                  decoration: const BoxDecoration(
+                    color: Color(0xff5AA4FF),
+                    shape: BoxShape.circle,
+                  ),
+
+                  child: const Icon(
+                    Icons.qr_code_scanner,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                ),
+              ),
+
+            _NavItem(
+              icon: Icons.history,
+              activeIcon: Icons.history,
+              label: "History",
+              selected: currentIndex == 3,
+              onTap: () => onTap(3),
+            ),
+
+            _NavItem(
+              icon: Icons.person_outline,
+              activeIcon: Icons.person,
+              label: "Profile",
+              selected: currentIndex == 4,
+              onTap: () => onTap(4),
+            ),
+          ],
+        ),
       ),
     );
   }

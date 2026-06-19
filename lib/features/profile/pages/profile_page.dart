@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pantau_anak/features/auth/providers/auth_provider.dart';
 import 'package:pantau_anak/features/parent/providers/parent_profile_provider.dart';
+import 'package:pantau_anak/shared/widgets/confirm_bottom_sheet.dart';
 
 import '../../teacher/providers/teacher_profile_provider.dart';
 
@@ -133,6 +134,49 @@ class ProfilePage extends ConsumerWidget {
                   onTap: () {},
                 ),
 
+                ProfileMenuItem(
+                  icon: Icons.logout,
+                  title: "Logout",
+                  onTap: () {
+                    showModalBottomSheet(
+                      context: context,
+
+                      backgroundColor: Colors.white,
+
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(24),
+                        ),
+                      ),
+
+                      builder: (_) {
+                        return ConfirmBottomSheet(
+                          title: "Logout",
+
+                          description:
+                              "Are you sure you want to logout from your account?",
+
+                          confirmText: "Logout",
+
+                          confirmColor: Colors.red,
+
+                          icon: Icons.logout_rounded,
+
+                          onConfirm: () async {
+                            Navigator.pop(context);
+
+                            await ref.read(authProvider.notifier).logout();
+
+                            if (!context.mounted) return;
+
+                            context.go('/login');
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+
                 const SizedBox(height: 24),
 
                 const Text(
@@ -163,19 +207,25 @@ class ProfilePage extends ConsumerWidget {
         currentIndex: 2,
 
         onTap: (index) {
+          final auth = ref.watch(authProvider);
+
+          final role = auth.user?.role;
           switch (index) {
             case 0:
               if (role == 'teacher') {
                 context.go('/teacher-dashboard');
-              } else {
+              }
+
+              if (role == 'user') {
                 context.go('/parent-dashboard');
               }
-              break;
 
             case 1:
+              context.push('/journal');
               break;
 
             case 2:
+              context.push('/qr-scanner');
               break;
 
             case 3:

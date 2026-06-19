@@ -42,9 +42,23 @@ class ParentProfileModel {
     return parents.isNotEmpty ? parents.first : null;
   }
 
-  factory ParentProfileModel.fromJson(Map<String, dynamic> json) {
+ factory ParentProfileModel.fromJson(Map<String, dynamic> json) {
     final profile = json['data']['profile'];
 
+    return ParentProfileModel(
+      id: profile['_id'] ?? '',
+
+      email: profile['userId']['email'] ?? '',
+
+      address: profile['address'] ?? '',
+
+      parents: (profile['parents'] as List)
+          .map((e) => ParentInfo.fromJson(e))
+          .toList(),
+    );
+  }
+
+  factory ParentProfileModel.fromProfileJson(Map<String, dynamic> profile) {
     return ParentProfileModel(
       id: profile['_id'] ?? '',
 

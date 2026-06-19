@@ -4,11 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:intl/intl.dart';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 
 import '../../parent/providers/parent_profile_provider.dart';
 import '../../../shared/widgets/app_bottom_navigation.dart';
@@ -34,7 +33,7 @@ class _BarcodePageState extends ConsumerState<BarcodePage> {
 
       final pngBytes = byteData!.buffer.asUint8List();
 
-      await ImageGallerySaver.saveImage(
+      await ImageGallerySaverPlus.saveImage(
         pngBytes,
         quality: 100,
         name: "pantau_anak_barcode",

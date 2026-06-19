@@ -212,6 +212,7 @@ class _TeacherDashboardPageState extends ConsumerState<TeacherDashboardPage> {
               break;
 
             case 1:
+              context.push('/journal');
               break;
 
             case 2:

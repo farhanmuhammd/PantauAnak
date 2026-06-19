@@ -36,4 +36,13 @@ class AuthProvider extends Notifier<AuthState> {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
+
+  Future<void> logout() async {
+    try {
+      state = state.copyWith(isLoading: true);
+      await _service.logout();
+    } catch (_) {}
+    state = state.copyWith(isLoading: false);
+    await TokenStorage.removeToken();
+  }
 }

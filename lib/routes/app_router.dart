@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:pantau_anak/features/journal/pages/journal_page.dart';
 import 'package:pantau_anak/features/parent/pages/parent_dashboard_page.dart';
 import 'package:pantau_anak/features/profile/pages/barcode_page.dart';
 import 'package:pantau_anak/features/profile/pages/personal_info_page.dart';
@@ -9,6 +10,7 @@ import 'package:pantau_anak/features/teacher/pages/tracking_history_page.dart';
 import '../features/auth/pages/login_page.dart';
 import '../features/teacher/pages/teacher_dashboard_page.dart';
 import '../features/teacher/pages/tracking_detail_page.dart';
+import '../features/teacher/pages/verify_parent_page.dart';
 
 class AppRouter {
   static final router = GoRouter(
@@ -44,6 +46,13 @@ class AppRouter {
       ),
       GoRoute(path: '/barcode', builder: (_, __) => const BarcodePage()),
       GoRoute(path: '/qr-scanner', builder: (_, __) => const QrScannerPage()),
+      GoRoute(
+        path: '/verify-parent/:id',
+        builder: (context, state) {
+          return VerifyParentPage(parentProfileId: state.pathParameters['id']!);
+        },
+      ),
+      GoRoute(path: '/journal', builder: (_, __) => const JournalPage()),
     ],
   );
 }

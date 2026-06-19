@@ -35,6 +35,7 @@ class SummaryCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.black.withOpacity(.15),
                 shape: BoxShape.circle,
+                // borderRadius: BorderRadius.circular(16),
               ),
             ),
           ),

@@ -1,7 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pantau_anak/features/auth/providers/auth_provider.dart';
+import 'package:pantau_anak/features/teacher/providers/tracking_action_provider.dart';
 import 'package:pantau_anak/features/teacher/widgets/tracking_timeline_item.dart';
 import 'package:pantau_anak/shared/widgets/app_bottom_navigation.dart';
+import 'package:pantau_anak/shared/widgets/confirm_bottom_sheet.dart';
 
 import '../providers/tracking_detail_provider.dart';
 
@@ -33,6 +38,12 @@ class _TrackingDetailPageState extends ConsumerState<TrackingDetailPage> {
     if (tracking == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+
+    final auth = ref.watch(authProvider);
+
+    final role = auth.user?.role;
+
+    final canConfirm = role == 'user' && tracking.status == 'on_the_way';
 
     return Scaffold(
       backgroundColor: const Color(0xffF4F7FB),
@@ -109,15 +120,31 @@ class _TrackingDetailPageState extends ConsumerState<TrackingDetailPage> {
                                 ),
                               ),
 
-                              ElevatedButton(
+                              ElevatedButton.icon(
                                 onPressed: () {},
+
+                                icon: const Icon(Icons.support_agent, size: 16),
+
+                                label: const Text(
+                                  "Support",
+                                  style: TextStyle(fontSize: 12),
+                                ),
 
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xff1E88E5),
-                                  foregroundColor: Colors.white,
-                                ),
 
-                                child: const Text("Contact Support"),
+                                  foregroundColor: Colors.white,
+
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+
+                                  minimumSize: Size.zero,
+
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
                               ),
                             ],
                           ),
@@ -280,28 +307,97 @@ class _TrackingDetailPageState extends ConsumerState<TrackingDetailPage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 20),
 
-                    SizedBox(
-                      width: double.infinity,
+                    if (canConfirm)
+                      SizedBox(
+                        width: double.infinity,
 
-                      height: 52,
+                        height: 52,
 
-                      child: ElevatedButton(
-                        onPressed: () {},
+                        child: ElevatedButton(
+                          onPressed: () {
+                            showModalBottomSheet(
+                              context: context,
 
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xff1E88E5),
-                          foregroundColor: Colors.white,
+                              backgroundColor: Colors.white,
 
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(40),
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(24),
+                                ),
+                              ),
+
+                              builder: (_) {
+                                return ConfirmBottomSheet(
+                                  title: "Confirm Arrival",
+
+                                  description:
+                                      "Are you sure your child has arrived home safely?",
+
+                                  confirmText: "Confirm",
+
+                                  confirmColor: const Color(0xff1683F6),
+
+                                  icon: Icons.check_circle_outline,
+
+                                  onConfirm: () async {
+                                    Navigator.pop(context);
+
+                                    try {
+                                      await ref
+                                          .read(trackingActionProvider)
+                                          .arrived(tracking.parentProfileId);
+
+                                      if (!context.mounted) return;
+
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Successfully arrived'),
+                                        ),
+                                      );
+
+                                      await ref
+                                          .read(trackingDetailProvider.notifier)
+                                          .loadDetail(tracking.id);
+                                    } catch (e) {
+                                      String message = 'Failed to confirm';
+
+                                      if (e is DioException) {
+                                        message =
+                                            e.response?.data['message']
+                                                ?.toString() ??
+                                            message;
+                                      }
+
+                                      if (!context.mounted) return;
+
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(content: Text(message)),
+                                      );
+                                    }
+                                  },
+                                );
+                              },
+                            );
+                          },
+
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xff1E88E5),
+                            foregroundColor: Colors.white,
+
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(40),
+                            ),
                           ),
-                        ),
 
-                        child: const Text("Confirm"),
+                          child: const Text("Confirm"),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -314,17 +410,33 @@ class _TrackingDetailPageState extends ConsumerState<TrackingDetailPage> {
         currentIndex: 0,
 
         onTap: (index) {
+          final auth = ref.watch(authProvider);
+
+          final role = auth.user?.role;
           switch (index) {
             case 0:
-              break;
+              if (role == 'teacher') {
+                context.go('/teacher-dashboard');
+              }
+
+              if (role == 'user') {
+                context.go('/parent-dashboard');
+              }
 
             case 1:
+              context.push('/journal');
               break;
 
             case 2:
+              context.push('/qr-scanner');
               break;
 
             case 3:
+              context.push('/tracking-history');
+              break;
+
+            case 4:
+              context.push('/profile');
               break;
           }
         },

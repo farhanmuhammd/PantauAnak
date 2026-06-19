@@ -8,8 +8,6 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
-
       decoration: const BoxDecoration(
         color: Color(0xFF1683F6),
         borderRadius: BorderRadius.only(
@@ -18,38 +16,47 @@ class DashboardHeader extends StatelessWidget {
         ),
       ),
 
-      child: Row(
-        children: [
-          const CircleAvatar(radius: 28, child: Icon(Icons.person)),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              const CircleAvatar(radius: 28, child: Icon(Icons.person)),
 
-          const SizedBox(width: 12),
+              const SizedBox(width: 12),
 
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "Welcome Back",
-                  style: TextStyle(color: Colors.white70),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Welcome Back",
+                      style: TextStyle(color: Colors.white70),
+                    ),
+
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
+              ),
 
-                Text(
-                  name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(
+                  Icons.notifications_outlined,
+                  color: Colors.white,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-          ),
-        ],
+        ),
       ),
     );
   }
