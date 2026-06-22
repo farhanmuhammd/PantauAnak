@@ -1,4 +1,9 @@
 import 'package:go_router/go_router.dart';
+import 'package:pantau_anak/features/admin-teacher/pages/create_teacher_page.dart';
+import 'package:pantau_anak/features/admin-teacher/pages/edit_teacher_page.dart';
+import 'package:pantau_anak/features/admin-teacher/pages/teacher_detail_page.dart';
+import 'package:pantau_anak/features/admin-teacher/pages/teacher_management_page.dart';
+import 'package:pantau_anak/features/admin/pages/admin_dashboard_page.dart';
 import 'package:pantau_anak/features/journal/pages/journal_page.dart';
 import 'package:pantau_anak/features/parent/pages/parent_dashboard_page.dart';
 import 'package:pantau_anak/features/profile/pages/barcode_page.dart';
@@ -20,6 +25,38 @@ class AppRouter {
       GoRoute(
         path: '/teacher-dashboard',
         builder: (_, __) => const TeacherDashboardPage(),
+      ),
+      GoRoute(
+        path: '/admin-dashboard',
+        builder: (_, __) => const AdminDashboardPage(),
+      ),
+      GoRoute(
+        path: '/admin/teacher/create',
+        builder: (context, state) {
+          return const CreateTeacherPage();
+        },
+      ),
+      GoRoute(
+        path: '/admin/teachers',
+        builder: (context, state) {
+          return const TeacherManagementPage();
+        },
+      ),
+
+      GoRoute(
+        path: '/admin/teacher/detail/:id',
+        builder: (context, state) {
+          final teacherId = state.pathParameters['id']!;
+
+          return TeacherDetailPage(teacherId: teacherId);
+        },
+      ),
+
+      GoRoute(
+        path: '/admin/teacher/edit/:id',
+        builder: (context, state) {
+          return EditTeacherPage(teacherId: state.pathParameters['id']!);
+        },
       ),
       GoRoute(
         path: '/tracking-detail/:id',

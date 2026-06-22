@@ -28,6 +28,8 @@ class AppointmentModel {
     return "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}";
   }
 
+  
+
   String get formattedLatestStatus {
     return latestStatus.status
         .replaceAll('_', ' ')

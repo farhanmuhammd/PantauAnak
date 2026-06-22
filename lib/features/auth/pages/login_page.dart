@@ -136,9 +136,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       context.go('/parent-dashboard');
                     }
                   }
+
+                  if (auth.user?.role == 'admin') {
+                    if (context.mounted) {
+                      context.go('/admin-dashboard');
+                    }
+                  }
                 },
               ),
-
             ],
           ),
         ),

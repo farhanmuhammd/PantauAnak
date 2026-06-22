@@ -18,6 +18,7 @@ class TrackingHistoryPage extends ConsumerStatefulWidget {
 }
 
 class _TrackingHistoryPageState extends ConsumerState<TrackingHistoryPage> {
+  DateTime? selectedDate;
   @override
   void initState() {
     super.initState();
@@ -75,9 +76,34 @@ class _TrackingHistoryPageState extends ConsumerState<TrackingHistoryPage> {
     }
   }
 
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDate = picked;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final histories = ref.watch(trackingHistoryProvider);
+
+    final filteredHistories = selectedDate == null
+        ? histories
+        : histories.where((item) {
+            final date = item.latestStatus.timestamp;
+
+            return date.year == selectedDate!.year &&
+                date.month == selectedDate!.month &&
+                date.day == selectedDate!.day;
+          }).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xffF4F7FB),
@@ -92,42 +118,90 @@ class _TrackingHistoryPageState extends ConsumerState<TrackingHistoryPage> {
         title: const Text("Track History"),
       ),
 
-      body: RefreshIndicator(
-        onRefresh: _refresh,
+      body: Column(
+        children: [
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: _pickDate,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_month),
+                          const SizedBox(width: 10),
 
-        child: histories.isEmpty
-            ? ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
+                          Expanded(
+                            child: Text(
+                              selectedDate == null
+                                  ? 'Filter by date'
+                                  : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
 
-                children: const [
-                  SizedBox(height: 250),
+                if (selectedDate != null) ...[
+                  const SizedBox(width: 12),
 
-                  Center(child: Text("No tracking history found")),
+                  IconButton(
+                    onPressed: () {
+                      setState(() {
+                        selectedDate = null;
+                      });
+                    },
+                    icon: const Icon(Icons.close),
+                  ),
                 ],
-              )
-            : ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
+              ],
+            ),
+          ),
 
-                padding: const EdgeInsets.all(16),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: filteredHistories.isEmpty
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: const [
+                        SizedBox(height: 250),
+                        Center(child: Text("No tracking history found")),
+                      ],
+                    )
+                  : ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16),
+                      itemCount: filteredHistories.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredHistories[index];
 
-                itemCount: histories.length,
-
-                itemBuilder: (context, index) {
-                  final item = histories[index];
-
-                  return TrackingHistoryCard(
-                    trackId: item.id,
-
-                    childName: item.childName,
-
-                    parentName: item.parentName,
-
-                    status: item.formattedLatestStatus,
-
-                    date: item.formattedLatestTime,
-                  );
-                },
-              ),
+                        return TrackingHistoryCard(
+                          trackId: item.id,
+                          childName: item.childName,
+                          parentName: item.parentName,
+                          status: item.formattedLatestStatus,
+                          date: item.formattedLatestTime,
+                        );
+                      },
+                    ),
+            ),
+          ),
+        ],
       ),
 
       bottomNavigationBar: AppBottomNavigation(

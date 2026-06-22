@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/journal_model.dart';
+import 'journal_download_dialog.dart';
 
 class JournalCard extends StatelessWidget {
   final JournalModel journal;
@@ -65,19 +66,31 @@ class JournalCard extends StatelessWidget {
                   ),
                 ),
 
-                Container(
-                  width: 38,
-                  height: 38,
+                InkWell(
+                  onTap: () {
+                    showDialog(
+                      context: context,
 
-                  decoration: const BoxDecoration(
-                    color: Color(0xff1683F6),
-                    shape: BoxShape.circle,
-                  ),
+                      builder: (_) {
+                        return JournalDownloadDialog(journal: journal);
+                      },
+                    );
+                  },
 
-                  child: const Icon(
-                    Icons.download,
-                    color: Colors.white,
-                    size: 18,
+                  child: Container(
+                    width: 38,
+                    height: 38,
+
+                    decoration: const BoxDecoration(
+                      color: Color(0xff1683F6),
+                      shape: BoxShape.circle,
+                    ),
+
+                    child: const Icon(
+                      Icons.download,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                   ),
                 ),
               ],

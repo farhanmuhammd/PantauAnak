@@ -19,6 +19,10 @@ class JournalPage extends ConsumerStatefulWidget {
 }
 
 class _JournalPageState extends ConsumerState<JournalPage> {
+  final TextEditingController searchController = TextEditingController();
+
+  String searchQuery = '';
+
   @override
   void initState() {
     super.initState();
@@ -31,6 +35,13 @@ class _JournalPageState extends ConsumerState<JournalPage> {
   @override
   Widget build(BuildContext context) {
     final journals = ref.watch(journalProvider);
+
+    final filteredJournals = journals.where((journal) {
+      final query = searchQuery.toLowerCase();
+
+      return journal.title.toLowerCase().contains(query) ||
+          journal.caption.toLowerCase().contains(query);
+    }).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xffF4F7FB),
@@ -105,6 +116,42 @@ class _JournalPageState extends ConsumerState<JournalPage> {
               ),
             ),
 
+            Container(
+              margin: const EdgeInsets.only(top: 20, left: 20, right: 20),
+
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(.05),
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+
+              child: TextField(
+                controller: searchController,
+
+                onChanged: (value) {
+                  setState(() {
+                    searchQuery = value;
+                  });
+                },
+
+                decoration: const InputDecoration(
+                  hintText: 'Search journal...',
+
+                  prefixIcon: Icon(Icons.search, color: Color(0xff1683F6)),
+
+                  border: InputBorder.none,
+
+                  contentPadding: EdgeInsets.symmetric(vertical: 16),
+                ),
+              ),
+            ),
+
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(20),
@@ -134,32 +181,35 @@ class _JournalPageState extends ConsumerState<JournalPage> {
 
                   const SizedBox(height: 20),
 
-                  if (journals.isEmpty)
+                  if (filteredJournals.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(30),
 
                       decoration: BoxDecoration(
                         color: Colors.white,
-
                         borderRadius: BorderRadius.circular(20),
                       ),
 
-                      child: const Column(
+                      child: Column(
                         children: [
-                          Icon(
-                            Icons.article_outlined,
+                          const Icon(
+                            Icons.search_off,
                             size: 60,
                             color: Colors.grey,
                           ),
 
-                          SizedBox(height: 12),
+                          const SizedBox(height: 12),
 
-                          Text("No journals available"),
+                          Text(
+                            searchQuery.isEmpty
+                                ? 'No journals available'
+                                : 'No journal found',
+                          ),
                         ],
                       ),
                     ),
 
-                  ...journals.map((e) => JournalCard(journal: e)),
+                  ...filteredJournals.map((e) => JournalCard(journal: e)),
                 ],
               ),
             ),
