@@ -51,6 +51,7 @@ class _TeacherDetailPageState extends ConsumerState<TeacherDetailPage> {
       ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
+  
 
   @override
   Widget build(BuildContext context) {

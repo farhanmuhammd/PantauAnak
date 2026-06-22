@@ -208,7 +208,7 @@ class _TeacherManagementPageState extends ConsumerState<TeacherManagementPage> {
         onTap: (index) {
           switch (index) {
             case 0:
-              context.go('/admin/dashboard');
+              context.go('/admin-dashboard');
               break;
 
             case 1:
@@ -216,7 +216,7 @@ class _TeacherManagementPageState extends ConsumerState<TeacherManagementPage> {
               break;
 
             case 2:
-              context.go('/admin/students');
+              context.go('/admin/children');
               break;
 
             case 3:

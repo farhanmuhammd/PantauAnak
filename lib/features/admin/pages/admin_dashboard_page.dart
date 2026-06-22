@@ -92,13 +92,17 @@ class AdminDashboardPage extends StatelessWidget {
                     AdminMenuCard(
                       title: "Teachers",
                       icon: Icons.school,
-                      onTap: () {},
+                      onTap: () {
+                        context.push('/admin/teachers');
+                      },
                     ),
 
                     AdminMenuCard(
                       title: "Students",
                       icon: Icons.child_care,
-                      onTap: () {},
+                      onTap: () {
+                        context.push('/admin/children');
+                      },
                     ),
 
                     AdminMenuCard(
@@ -164,7 +168,7 @@ class AdminDashboardPage extends StatelessWidget {
               break;
 
             case 2:
-              context.go('/admin/students');
+              context.go('/admin/children');
               break;
 
             case 3:
