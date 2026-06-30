@@ -226,7 +226,7 @@ class _ChildManagementPageState extends ConsumerState<ChildManagementPage> {
               break;
 
             case 4:
-              context.go('/admin/profile');
+              context.go('/profile');
               break;
           }
         },

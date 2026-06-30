@@ -41,16 +41,23 @@ class _TeacherDashboardPageState extends ConsumerState<TeacherDashboardPage> {
     final appointments = ref.watch(appointmentProvider);
 
     final summaries = [
-      {"title": "Students", "value": "120", "color": const Color(0xff1683F6)},
-      {"title": "Classes", "value": "8", "color": const Color(0xff53D39A)},
-      {"title": "Pending", "value": "5", "color": const Color(0xffFFA62B)},
+      {"title": "Students", "value": "20", "color": const Color(0xff1683F6)},
+      {
+        "title": "Arrived at Home",
+        "value": "20",
+        "color": const Color(0xffFFA62B),
+      },
     ];
 
     final quickActions = [
-      {"title": "Students", "icon": Icons.people},
-      {"title": "Classes", "icon": Icons.school},
-      {"title": "Journals", "icon": Icons.book},
-      {"title": "Attendance", "icon": Icons.fact_check},
+      {"title": "Students", "icon": Icons.people, "route": "/teacher/students"},
+      {"title": "Classes", "icon": Icons.school, "route": "/teacher/classes"},
+      {"title": "Journals", "icon": Icons.book, "route": "/journal"},
+      {
+        "title": "Tracking",
+        "icon": Icons.fact_check,
+        "route": "/tracking-history",
+      },
     ];
 
     return Scaffold(
@@ -71,29 +78,25 @@ class _TeacherDashboardPageState extends ConsumerState<TeacherDashboardPage> {
                 ),
 
                 const SizedBox(height: 16),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: summaries.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 1.4,
+                  ),
+                  itemBuilder: (context, index) {
+                    final item = summaries[index];
 
-                Row(
-                  children: summaries.asMap().entries.map((entry) {
-                    final index = entry.key;
-
-                    final item = entry.value;
-
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: index != summaries.length - 1 ? 8 : 0,
-                        ),
-
-                        child: SummaryCard(
-                          title: item["title"] as String,
-
-                          value: item["value"] as String,
-
-                          color: item["color"] as Color,
-                        ),
-                      ),
+                    return SummaryCard(
+                      title: item["title"] as String,
+                      value: item["value"] as String,
+                      color: item["color"] as Color,
                     );
-                  }).toList(),
+                  },
                 ),
 
                 const SizedBox(height: 30),
@@ -107,13 +110,14 @@ class _TeacherDashboardPageState extends ConsumerState<TeacherDashboardPage> {
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
                   children: [
                     ...quickActions.map(
                       (item) => QuickActionCard(
                         title: item['title'] as String,
-
                         icon: item['icon'] as IconData,
+                        onTap: () {
+                          context.push(item['route'] as String);
+                        },
                       ),
                     ),
                   ],

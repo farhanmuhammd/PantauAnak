@@ -168,9 +168,9 @@ class _EditTeacherPageState extends ConsumerState<EditTeacherPage> {
 
       employeeIdController.text = teacher.employeeId;
 
-      try {
-        selectedClassId = teacher.classId;
-      } catch (_) {}
+   final classExists = classes.any((e) => e.id == teacher.classId);
+
+      selectedClassId = classExists ? teacher.classId : null;
 
       initialized = true;
     }

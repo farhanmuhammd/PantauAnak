@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pantau_anak/shared/widgets/admin_bottom_navigation.dart';
 
 import '../../auth/providers/auth_provider.dart';
 
@@ -21,19 +23,27 @@ class PersonalInfoPage extends ConsumerWidget {
 
     final parent = ref.watch(parentProfileProvider);
 
-    final fullName = role == 'teacher'
+    final fullName = role == 'admin'
+        ? 'Administrator'
+        : role == 'teacher'
         ? teacher?.fullName ?? ''
         : parent?.primaryParent?.fullName ?? '';
 
-    final email = role == 'teacher'
+    final email = role == 'admin'
+        ? auth.user?.email ?? ''
+        : role == 'teacher'
         ? teacher?.email ?? ''
         : parent?.email ?? '';
 
-    final phone = role == 'teacher'
+    final phone = role == 'admin'
+        ? '-'
+        : role == 'teacher'
         ? teacher?.phone ?? ''
         : parent?.primaryParent?.phone ?? '';
 
-    final address = role == 'teacher'
+    final address = role == 'admin'
+        ? '-'
+        : role == 'teacher'
         ? teacher?.address ?? ''
         : parent?.address ?? '';
 
@@ -55,10 +65,15 @@ class PersonalInfoPage extends ConsumerWidget {
           children: [
             const SizedBox(height: 20),
 
-            const CircleAvatar(
+            CircleAvatar(
               radius: 50,
+              backgroundColor: Colors.white,
 
-              backgroundImage: AssetImage('assets/images/default-avatar.jpg'),
+              child: Icon(
+                role == 'admin' ? Icons.admin_panel_settings : Icons.person,
+                size: 50,
+                color: const Color(0xff1683F6),
+              ),
             ),
 
             const SizedBox(height: 16),
@@ -107,24 +122,67 @@ class PersonalInfoPage extends ConsumerWidget {
         ),
       ),
 
-      bottomNavigationBar: AppBottomNavigation(
-        currentIndex: 4,
+      bottomNavigationBar: role == 'admin'
+          ? AdminBottomNavigation(
+              currentIndex: 4,
 
-        onTap: (index) {
-          switch (index) {
-            case 0:
-              if (role == 'teacher') {
-                Navigator.popUntil(context, (route) => route.isFirst);
-              }
+              onTap: (index) {
+                switch (index) {
+                  case 0:
+                    context.go('/admin-dashboard');
+                    break;
 
-              break;
+                  case 1:
+                    context.go('/admin/teachers');
+                    break;
 
-            case 4:
-              Navigator.pop(context);
-              break;
-          }
-        },
-      ),
+                  case 2:
+                    context.go('/admin/children');
+                    break;
+
+                  case 3:
+                    context.go('/admin/tracking');
+                    break;
+
+                  case 4:
+                    context.go('/profile');
+                    break;
+                }
+              },
+            )
+          : AppBottomNavigation(
+              currentIndex: 4,
+
+              onTap: (index) {
+                switch (index) {
+                  case 0:
+                    if (role == 'teacher') {
+                      context.go('/teacher-dashboard');
+                    }
+
+                    if (role == 'user') {
+                      context.go('/parent-dashboard');
+                    }
+                    break;
+
+                  case 1:
+                    context.go('/journal');
+                    break;
+
+                  case 2:
+                    context.go('/qr-scanner');
+                    break;
+
+                  case 3:
+                    context.go('/tracking-history');
+                    break;
+
+                  case 4:
+                    context.go('/profile');
+                    break;
+                }
+              },
+            ),
     );
   }
 }

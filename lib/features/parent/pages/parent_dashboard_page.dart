@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pantau_anak/features/auth/providers/auth_provider.dart';
+import 'package:pantau_anak/features/journal/providers/journal_provider.dart';
+import 'package:pantau_anak/features/journal/widgets/journal_card.dart';
 
 import '../providers/parent_profile_provider.dart';
 import '../providers/parent_appointment_provider.dart';
@@ -32,12 +34,15 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
             .read(parentAppointmentProvider.notifier)
             .loadAppointments(parent.id);
       }
+
+      await ref.read(journalProvider.notifier).loadJournals();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(parentProfileProvider);
+    final journals = ref.watch(journalProvider);
 
     final appointments = ref.watch(parentAppointmentProvider);
 
@@ -177,6 +182,82 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
                     status: item.formattedStatus,
                   ),
                 ),
+
+                const SizedBox(height: 30),
+
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+
+                        children: [
+                          Text(
+                            "Latest Journals",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+
+                          SizedBox(height: 2),
+
+                          Text(
+                            "Recent activities from school",
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xff9E9E9E),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    InkWell(
+                      onTap: () {
+                        context.push('/journal');
+                      },
+
+                      child: const Row(
+                        children: [
+                          Text(
+                            "See All",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xff1683F6),
+                            ),
+                          ),
+
+                          SizedBox(width: 2),
+
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            size: 10,
+                            color: Color(0xff1683F6),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                if (journals.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(20),
+
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+
+                    child: const Center(child: Text('Belum ada jurnal')),
+                  ),
+
+                ...journals
+                    .take(3)
+                    .map((journal) => JournalCard(journal: journal)),
               ],
             ),
           ),
@@ -203,7 +284,6 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
             case 1:
               context.push('/journal');
               break;
-
 
             case 3:
               context.push('/tracking-history');

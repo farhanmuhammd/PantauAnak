@@ -224,7 +224,7 @@ class _TeacherManagementPageState extends ConsumerState<TeacherManagementPage> {
               break;
 
             case 4:
-              context.go('/admin/profile');
+              context.go('/profile');
               break;
           }
         },

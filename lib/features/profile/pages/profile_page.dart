@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pantau_anak/features/auth/providers/auth_provider.dart';
 import 'package:pantau_anak/features/parent/providers/parent_profile_provider.dart';
+import 'package:pantau_anak/shared/widgets/admin_bottom_navigation.dart';
 import 'package:pantau_anak/shared/widgets/confirm_bottom_sheet.dart';
 
 import '../../teacher/providers/teacher_profile_provider.dart';
@@ -24,11 +25,15 @@ class ProfilePage extends ConsumerWidget {
 
     final role = auth.user?.role;
 
-    final fullName = role == 'teacher'
+    final fullName = role == 'admin'
+        ? 'Administrator'
+        : role == 'teacher'
         ? teacherProfile?.fullName ?? ''
         : parentProfile?.primaryParent?.fullName ?? '';
 
-    final email = role == 'teacher'
+    final email = role == 'admin'
+        ? auth.user?.email ?? ''
+        : role == 'teacher'
         ? teacherProfile?.email ?? ''
         : parentProfile?.email ?? '';
 
@@ -120,13 +125,14 @@ class ProfilePage extends ConsumerWidget {
                   },
                 ),
 
-                ProfileMenuItem(
-                  icon: Icons.qr_code,
-                  title: "Barcode",
-                  onTap: () {
-                    context.push('/barcode');
-                  },
-                ),
+                if (role == "user")
+                  ProfileMenuItem(
+                    icon: Icons.qr_code,
+                    title: "Barcode",
+                    onTap: () {
+                      context.push('/barcode');
+                    },
+                  ),
 
                 ProfileMenuItem(
                   icon: Icons.lock_outline,
@@ -203,41 +209,67 @@ class ProfilePage extends ConsumerWidget {
         ],
       ),
 
-      bottomNavigationBar: AppBottomNavigation(
-        currentIndex: 2,
+      bottomNavigationBar: role == 'admin'
+          ? AdminBottomNavigation(
+              currentIndex: 4,
 
-        onTap: (index) {
-          final auth = ref.watch(authProvider);
+              onTap: (index) {
+                switch (index) {
+                  case 0:
+                    context.go('/admin-dashboard');
+                    break;
 
-          final role = auth.user?.role;
-          switch (index) {
-            case 0:
-              if (role == 'teacher') {
-                context.go('/teacher-dashboard');
-              }
+                  case 1:
+                    context.go('/admin/teachers');
+                    break;
 
-              if (role == 'user') {
-                context.go('/parent-dashboard');
-              }
+                  case 2:
+                    context.go('/admin/children');
+                    break;
 
-            case 1:
-              context.push('/journal');
-              break;
+                  case 3:
+                    context.go('/admin/tracking');
+                    break;
 
-            case 2:
-              context.push('/qr-scanner');
-              break;
+                  case 4:
+                    context.go('/profile');
+                    break;
+                }
+              },
+            )
+          : AppBottomNavigation(
+              currentIndex: 4,
 
-            case 3:
-              context.push('/tracking-history');
-              break;
+              onTap: (index) {
+                switch (index) {
+                  case 0:
+                    if (role == 'teacher') {
+                      context.go('/teacher-dashboard');
+                    }
 
-            case 4:
-              context.push('/profile');
-              break;
-          }
-        },
-      ),
+                    if (role == 'user') {
+                      context.go('/parent-dashboard');
+                    }
+                    break;
+
+                  case 1:
+                    context.go('/journal');
+                    break;
+
+                  case 2:
+                    context.go('/qr-scanner');
+                    break;
+
+                  case 3:
+                    context.go('/tracking-history');
+                    break;
+
+                  case 4:
+                    context.go('/profile');
+                    break;
+                }
+              },
+            ),
     );
   }
 }

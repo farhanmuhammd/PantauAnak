@@ -4,7 +4,9 @@ class TeacherProfileModel {
   final String email;
   final String phone;
   final String address;
+
   final String classId;
+  final String className;
 
   TeacherProfileModel({
     required this.id,
@@ -13,6 +15,7 @@ class TeacherProfileModel {
     required this.phone,
     required this.address,
     required this.classId,
+    required this.className,
   });
 
   factory TeacherProfileModel.fromJson(Map<String, dynamic> json) {
@@ -20,10 +23,17 @@ class TeacherProfileModel {
 
     return TeacherProfileModel(
       id: profile['_id'] ?? '',
-      classId: profile['classId'] ?? '',
+
+      classId: profile['classId']?['_id'] ?? '',
+
+      className: profile['classId']?['name'] ?? '',
+
       fullName: profile['fullName'] ?? '',
-      email: profile['userId']['email'] ?? '',
+
+      email: profile['userId']?['email'] ?? '',
+
       phone: profile['phone'] ?? '',
+
       address: profile['address'] ?? '',
     );
   }

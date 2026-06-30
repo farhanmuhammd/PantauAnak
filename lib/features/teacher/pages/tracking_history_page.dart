@@ -205,7 +205,7 @@ class _TrackingHistoryPageState extends ConsumerState<TrackingHistoryPage> {
       ),
 
       bottomNavigationBar: AppBottomNavigation(
-        currentIndex: 2,
+        currentIndex: 3,
 
         onTap: (index) {
           final auth = ref.watch(authProvider);

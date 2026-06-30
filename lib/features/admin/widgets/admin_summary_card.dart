@@ -4,26 +4,28 @@ class AdminSummaryCard extends StatelessWidget {
   final String title;
   final String value;
   final Color color;
+  final IconData icon;
 
   const AdminSummaryCard({
     super.key,
     required this.title,
     required this.value,
     required this.color,
+    required this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
 
       decoration: BoxDecoration(
         color: Colors.white,
 
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
 
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(.05), blurRadius: 10),
+          BoxShadow(color: Colors.black.withOpacity(.03), blurRadius: 12),
         ],
       ),
 
@@ -31,18 +33,33 @@ class AdminSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Text(title, style: const TextStyle(color: Colors.grey)),
+          Container(
+            width: 45,
+            height: 45,
 
-          const SizedBox(height: 10),
+            decoration: BoxDecoration(
+              color: color.withOpacity(.1),
+
+              borderRadius: BorderRadius.circular(14),
+            ),
+
+            child: Icon(icon, color: color),
+          ),
+
+          const SizedBox(height: 16),
 
           Text(
             value,
             style: TextStyle(
-              fontSize: 24,
+              fontSize: 28,
               fontWeight: FontWeight.bold,
               color: color,
             ),
           ),
+
+          const SizedBox(height: 4),
+
+          Text(title, style: const TextStyle(color: Colors.grey)),
         ],
       ),
     );

@@ -36,6 +36,10 @@ class _JournalPageState extends ConsumerState<JournalPage> {
   Widget build(BuildContext context) {
     final journals = ref.watch(journalProvider);
 
+    final auth = ref.watch(authProvider);
+
+    final role = auth.user?.role;
+
     final filteredJournals = journals.where((journal) {
       final query = searchQuery.toLowerCase();
 
@@ -157,27 +161,28 @@ class _JournalPageState extends ConsumerState<JournalPage> {
                 padding: const EdgeInsets.all(20),
 
                 children: [
-                  CreatePostCard(
-                    onTap: () {
-                      showModalBottomSheet(
-                        context: context,
+                  if (role == 'teacher')
+                    CreatePostCard(
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
 
-                        isScrollControlled: true,
+                          isScrollControlled: true,
 
-                        backgroundColor: Colors.white,
+                          backgroundColor: Colors.white,
 
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(24),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(24),
+                            ),
                           ),
-                        ),
 
-                        builder: (_) {
-                          return const CreateJournalBottomSheet();
-                        },
-                      );
-                    },
-                  ),
+                          builder: (_) {
+                            return const CreateJournalBottomSheet();
+                          },
+                        );
+                      },
+                    ),
 
                   const SizedBox(height: 20),
 
